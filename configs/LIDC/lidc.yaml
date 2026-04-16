@@ -1,0 +1,28 @@
+# LIDC-IDRI Dataset Configuration (original NIfTI format)
+# Per-case folders with CT and multi-rater nodule masks.
+# Masks: {PatientID}_{SessionID}_{NoduleID}_{TrueNoduleID}.nii.gz
+# Merged per nodule (rater_strategy), then combined into one binary mask per case.
+#
+# Dataset structure:
+#   LIDC-IDRI-nifti/
+#   ├── 0001a/
+#   │   ├── 0001a_ct_scan.nii.gz
+#   │   ├── 0001a_0_00000291_00000291.nii.gz
+#   │   └── ...
+#   └── 0078a/
+#       ├── 0078a_ct_scan.nii.gz
+#       └── 0078a_{SessionID}_{NoduleID}_{TrueNoduleID}.nii.gz
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/LIDC/lidc.yaml
+
+name: LIDC
+id: 24
+simple_mode: true
+
+adapter: lidc
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/manifest-1600709154662/LIDC-IDRI-nifti
+rater_strategy: union  # union | majority | intersection
+
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode

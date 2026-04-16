@@ -1,0 +1,44 @@
+# LNDb Dataset Configuration
+# Lung Nodule Database with multi-rater annotations
+#
+# Dataset structure:
+#   LNDb/
+#   ├── train_data_nifti/
+#   │   ├── data0/LNDb-0001.nii.gz
+#   │   ├── data1/LNDb-0070.nii.gz
+#   │   └── ...
+#   ├── test_data_nifti/
+#   │   ├── testdata0/LNDb-0125.nii.gz
+#   │   └── ...
+#   └── masks_nifti/
+#       └── masks/
+#           ├── LNDb-0001_rad1.nii.gz
+#           ├── LNDb-0001_rad2.nii.gz
+#           └── LNDb-0001_rad3.nii.gz
+#
+# Run with: python uclp/uclp_preprocess.py --config configs/LNDb/lndb.yaml
+
+name: LNDb
+id: 12
+simple_mode: true  # Enable simple conversion mode (no VOI extraction, no augmentation)
+
+# Adapter configuration - lndb adapter
+adapter: lndb
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/LNDb
+
+# Optional: Multi-rater merge strategy
+# rater_strategy: union  # Options: 'union' (any rater), 'majority' (≥50% agreement), 'intersection' (all raters)
+# preferred_rater: rad1  # Optional: use only specific radiologist (e.g., 'rad1', 'rad2', 'rad3')
+# authority_rater: rad1  # Tiebreaker for majority voting (default: 'rad1')
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Optional: Label filtering (only applies in simple mode)
+# labels_to_keep: [2]          # Keep only specific labels
+# labels_to_remove: [1]         # Remove specific labels
+
+# Note: crop_size, num_augmentations, and other VOI-related parameters
+# are not needed in simple_mode and will be ignored if present
+
+

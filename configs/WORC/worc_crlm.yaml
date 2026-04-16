@@ -1,0 +1,36 @@
+# WORC CRLM Dataset Configuration
+# Colorectal Liver Metastases with per-case folders and multi-rater annotations
+#
+# Dataset structure:
+#   worc/
+#   ├── CRLM-001/
+#   │   ├── image.nii.gz
+#   │   ├── segmentation_lesion0_CNN.nii.gz
+#   │   ├── segmentation_lesion0_RAD.nii.gz
+#   │   ├── segmentation_lesion0_STUD1.nii.gz
+#   │   ├── segmentation_lesion1_CNN.nii.gz
+#   │   ├── segmentation_lesion1_RAD.nii.gz
+#   │   └── ...
+#   ├── CRLM-002/
+#   │   └── ...
+#   └── ...
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/WORC/worc_crlm.yaml
+
+name: WORC_CRLM
+id: 20
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration - worc adapter
+adapter: worc
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/WORC
+
+# WORC-specific parameters
+cohort_filter: CRLM              # Only process CRLM cases (ignore GIST, Liver, Melanoma)
+rater_strategy: majority         # Use majority voting for multi-rater merging
+authority_rater: RAD             # Use RAD (Radiologist) as tiebreaker for 50/50 splits
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode

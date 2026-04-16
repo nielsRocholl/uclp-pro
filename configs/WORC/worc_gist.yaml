@@ -1,0 +1,31 @@
+# WORC GIST Dataset Configuration
+# Gastrointestinal Stromal Tumors with per-case folders
+#
+# Dataset structure:
+#   worc/
+#   ├── GIST-001/
+#   │   ├── image.nii.gz
+#   │   └── segmentation.nii.gz
+#   ├── GIST-002/
+#   │   ├── image.nii.gz
+#   │   └── segmentation.nii.gz
+#   └── ...
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/WORC/worc_gist.yaml
+
+name: WORC_GIST
+id: 21
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration - worc adapter
+adapter: worc
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/WORC
+
+# WORC-specific parameters
+cohort_filter: GIST              # Only process GIST cases (ignore CRLM, Liver, Melanoma)
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode
+

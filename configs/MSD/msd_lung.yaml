@@ -1,0 +1,18 @@
+# MSD Lung - Task 6 (Medical Segmentation Decathlon)
+# Run with: python -m uclp.uclp_preprocess --config configs/MSD/msd_lung.yaml
+
+name: MSD_Lung
+id: 15
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration - msd adapter
+adapter: msd
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/MSD/Task06_Lung/imagesTr
+input_labels: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/MSD/Task06_Lung/labelsTr
+
+# MSD Lung: label 1 = lesion. No filtering needed; output binarized to 0/1.
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode

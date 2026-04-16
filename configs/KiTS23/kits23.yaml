@@ -1,0 +1,33 @@
+# KiTS23 Dataset Configuration
+# Kidney and Kidney Tumor Segmentation Challenge (2023)
+#
+# Dataset structure:
+#   kits23/
+#   ├── dataset/
+#   │   ├── case_00000/
+#   │   │   ├── imaging.nii.gz
+#   │   │   └── segmentation.nii.gz
+#   │   └── case_00001/
+#   │       └── ...
+#   └── ...
+#
+# Labels: 0=background, 1=kidney, 2=tumor, 3=cyst.
+# Only lesion (tumor) is kept; pipeline binarizes to 0/1.
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/KiTS23/kits23.yaml
+
+name: KiTS23
+id: 22
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration
+adapter: kits23
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/kits23
+
+# Keep only lesion (kidney tumor). Kidney (1) and cyst (3) are excluded.
+labels_to_keep: [2]
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode

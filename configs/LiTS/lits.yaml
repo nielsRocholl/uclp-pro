@@ -1,0 +1,33 @@
+# LiTS Dataset Configuration
+# Liver Tumor Segmentation Benchmark
+#
+# Dataset structure (media + media 2 batches):
+#   lits/
+#   ├── media/nas/01_Datasets/CT/LITS/Training Batch 1/
+#   │   ├── volume-0.nii
+#   │   ├── segmentation-0.nii
+#   │   └── ...
+#   └── media 2/nas/01_Datasets/CT/LITS/Training Batch 2/
+#       ├── volume-28.nii
+#       ├── segmentation-28.nii
+#       └── ...
+#
+# Labels: 0=background, 1=liver, 2=lesion. Only lesion is kept; pipeline binarizes to 0/1.
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/LiTS/lits.yaml
+
+name: LiTS
+id: 23
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration
+adapter: lits
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/lits
+
+# Keep only lesion (liver tumor). Liver (1) is excluded.
+labels_to_keep: [2]
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode

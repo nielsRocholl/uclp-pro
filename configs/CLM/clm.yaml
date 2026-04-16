@@ -1,0 +1,35 @@
+# CLM Dataset Configuration
+# Colorectal Liver Metastases with nested case/study/images-masks structure
+#
+# Dataset structure:
+#   CLM/nifti/
+#   ├── CRLM-CT-1001/
+#   │   └── study-{date}_{description}/
+#   │       ├── images/
+#   │       │   └── CRLM-CT-1001_{date}_ct-{series}_na.nii.gz
+#   │       └── masks/
+#   │           └── CRLM-CT-1001_{date}_tumor.nii.gz
+#   └── CRLM-CT-1002/
+#       └── ...
+#
+# Run with: python uclp/uclp_preprocess.py --config configs/CLM/clm.yaml
+
+name: CLM
+id: 11
+simple_mode: true  # Enable simple conversion mode (no VOI extraction, no augmentation)
+
+# Adapter configuration - clm adapter
+# Use this for CLM dataset with nested case/study/images-masks structure
+# input_images points to the directory containing case folders (CRLM-CT-XXXX)
+adapter: clm
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/CLM/nifti
+
+# Output directory (same nnUNet_raw as CECT and other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Optional: Label filtering (only applies in simple mode)
+# labels_to_keep: [2]          # Keep only specific labels
+# labels_to_remove: [1]         # Remove specific labels
+
+# Note: crop_size, num_augmentations, and other VOI-related parameters
+# are not needed in simple_mode and will be ignored if present

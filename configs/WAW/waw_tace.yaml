@@ -1,0 +1,36 @@
+# WAW-TACE Dataset Configuration
+# Multiphase abdominal CT with HCC tumors (pre-TACE)
+# This config demonstrates the 'waw_tace' adapter for multiphase CT datasets
+#
+# Dataset structure:
+#   WAW-TACE/
+#   ├── Images/
+#   │   └── {patient_id}/
+#   │       ├── {patient_id}_0_scan.nii.gz  (native phase)
+#   │       ├── {patient_id}_1_scan.nii.gz  (arterial phase)
+#   │       ├── {patient_id}_2_scan.nii.gz  (portal phase)
+#   │       └── {patient_id}_3_scan.nii.gz  (delayed phase)
+#   └── Masks/
+#       └── {patient_id}/
+#           ├── {patient_id}_0_0_tumor_seg.nii.gz
+#           ├── {patient_id}_1_0_tumor_seg.nrrd
+#           └── ...
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/WAW/waw_tace.yaml
+
+name: WAW_TACE
+id: 19
+simple_mode: true  # Enable simple conversion mode
+
+# Adapter configuration - waw_tace adapter
+adapter: waw_tace
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/WAW-TACE/Images
+input_labels: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/WAW-TACE/Masks
+
+# Optional: Process only specific phase (0=native, 1=arterial, 2=portal, 3=delayed)
+# phase: 1  # Process only arterial phase
+
+# Output directory (same nnUNet_raw as other ULS++ datasets)
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, etc. are not needed in simple_mode

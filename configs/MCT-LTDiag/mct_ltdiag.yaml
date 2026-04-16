@@ -1,0 +1,22 @@
+# MCT-LTDiag Dataset Configuration
+# Multi-phase CT for differential diagnosis of liver tumors. Uses PVP phase only.
+#
+# Dataset structure:
+#   MCT-LTDiag/
+#   └── {case_id}/
+#       ├── NIFTI/
+#       │   └── pvp.nii.gz   (portal venous phase)
+#       └── mask_pvp.nii.gz  (tumor mask, binary 0/1)
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/MCT-LTDiag/mct_ltdiag.yaml
+
+name: MCT_LTDiag
+id: 28
+simple_mode: true
+
+adapter: mct_ltdiag
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/MCT-LTDiag
+
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode

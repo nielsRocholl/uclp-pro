@@ -1,0 +1,24 @@
+# RUMC Bone Dataset Configuration
+# Already in nnUNet-style layout: imagesTr (*_0000.nii.gz), labelsTr (*.nii.gz). Processed for consistency.
+#
+# Dataset structure:
+#   rumc_bone/
+#   ├── imagesTr/
+#   │   └── *_0000.nii.gz
+#   └── labelsTr/
+#       └── *.nii.gz
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/RUMC/rumc_bone.yaml
+
+name: RUMC_Bone
+id: 26
+simple_mode: true
+
+# Adapter: default matches by identical base name (imagesTr/labelsTr same stem, e.g. case.nii.gz in both)
+adapter: default
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/rumc_bone/imagesTr
+input_labels: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/rumc_bone/labelsTr
+
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode

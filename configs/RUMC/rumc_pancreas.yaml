@@ -1,0 +1,24 @@
+# RUMC Pancreas Dataset Configuration
+# Already in nnUNet-style layout: imagesTr (*_0000.nii.gz), labelsTr (*.nii.gz). Processed for consistency.
+#
+# Dataset structure:
+#   rumc_pancreas/
+#   ├── imagesTr/
+#   │   └── *_0000.nii.gz
+#   └── labelsTr/
+#       └── *.nii.gz
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/RUMC/rumc_pancreas.yaml
+
+name: RUMC_Pancreas
+id: 27
+simple_mode: true
+
+# Adapter: default matches by identical base name (imagesTr/labelsTr same stem, e.g. case.nii.gz in both)
+adapter: default
+input_images: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/rumc_pancreas/imagesTr
+input_labels: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/ULS++/rumc_pancreas/labelsTr
+
+output_dir: /Users/nielsrocholl/Documents/PhD DIAG - Local/Data/Datasets/universal-lesion-segmentation/nnUNet_raw
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode
