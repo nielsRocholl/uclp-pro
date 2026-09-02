@@ -4,6 +4,7 @@ import SimpleITK as sitk
 from pathlib import Path
 from typing import List, Tuple, Callable, Dict, Any
 import fnmatch
+import os
 import re
 
 
@@ -789,6 +790,8 @@ def get_adapter(adapter_name: str) -> Callable:
         'lidc': lidc_adapter,
         'mct_ltdiag': mct_ltdiag_adapter,
         'uls_challenge': uls_challenge_adapter,
+        'nnunet_raw': nnunet_raw_adapter,
+        'pants': pants_adapter,
     }
     
     if adapter_name not in adapters:
@@ -1296,3 +1299,80 @@ def mct_ltdiag_adapter(config: Dict[str, Any]) -> List[Tuple[Path, Path]]:
         if img_path.exists() and mask_path.exists():
             pairs.append((img_path, mask_path))
     return sorted(pairs)
+
+
+def nnunet_raw_adapter(config: Dict[str, Any]) -> List[Tuple[Path, Path]]:
+    """True nnU-Net raw layout: imagesTr/<case>_0000.nii.gz + labelsTr/<case>.nii.gz.
+
+    Unlike `default_adapter`/`msd_adapter`, this matches by stripping the trailing
+    4-digit channel suffix from image filenames before comparing to label basenames.
+    `default_adapter` requires identical basenames, which never holds for real
+    nnU-Net-convention trees (images always carry a channel suffix, labels never do)
+    -- see AGENT_ADD_DATASET.md's escalation policy: add an adapter rather than force
+    a mismatched tree onto `default`/`msd`.
+
+    Args:
+        config: Configuration dict with 'input_images' (imagesTr) and 'input_labels' (labelsTr)
+
+    Returns:
+        List of (image_path, label_path) tuples for matched pairs
+    """
+    image_dir = Path(config['input_images'])
+    label_dir = Path(config['input_labels'])
+
+    label_files = {_extract_base_name(p): p for p in label_dir.glob('*.nii.gz')}
+
+    pairs = []
+    for img_path in image_dir.glob('*.nii.gz'):
+        base_name = _extract_base_name(img_path)
+        m = re.match(r'^(.+)_\d{4}$', base_name)
+        case_id = m.group(1) if m else base_name
+        if case_id in label_files:
+            pairs.append((img_path, label_files[case_id]))
+    return sorted(pairs)
+
+
+def pants_adapter(config: Dict[str, Any]) -> List[Tuple[Path, Path]]:
+    """PanTS (JHU BodyMaps) adapter: per-case folders, image and lesion mask under
+    separate ImageTr/LabelTr roots, both keyed by the same case folder name.
+
+    Dataset structure:
+        temp_PanTS/
+        ├── ImageTr/
+        │   └── PanTS_00000001/
+        │       └── ct.nii.gz
+        └── LabelTr/
+            └── PanTS_00000001/
+                ├── combined_labels.nii.gz       (ignored -- multi-organ map)
+                └── segmentations/
+                    └── pancreatic_lesion.nii.gz  (binary 0/1, verified against
+                                                    ~1,000 tumor-positive cases --
+                                                    multi-lesion cases exist but are
+                                                    always flat binary, never
+                                                    per-instance IDs)
+
+    Args:
+        config: Configuration dict with 'input_images' (ImageTr root) and
+                'input_labels' (LabelTr root)
+
+    Returns:
+        List of (image_path, label_path) tuples for matched pairs
+    """
+    image_root = Path(config['input_images'])
+    label_root = Path(config['input_labels'])
+
+    # Single directory listing on each side (os.scandir) instead of a per-case
+    # Path.exists() round trip -- this dataset is thousands of cases on a CIFS
+    # mount (actimeo=1, revalidates every syscall), so per-case stats are the
+    # difference between a sub-second discovery pass and one that never finishes.
+    # A missing ct.nii.gz / pancreatic_lesion.nii.gz inside a matched case dir
+    # surfaces as a normal per-case load error in process_case_simple, same as
+    # every other adapter that doesn't double-check file existence.
+    image_cases = {e.name for e in os.scandir(image_root) if e.is_dir() and not e.name.startswith('.')}
+    label_cases = {e.name for e in os.scandir(label_root) if e.is_dir() and not e.name.startswith('.')}
+
+    pairs = [
+        (image_root / case / 'ct.nii.gz', label_root / case / 'segmentations' / 'pancreatic_lesion.nii.gz')
+        for case in sorted(image_cases & label_cases)
+    ]
+    return pairs

@@ -29,19 +29,26 @@ import re
 
 def extract_case_id(file_path):
     """Extract case identifier from file path.
-    
+
     For most datasets, uses the filename stem.
     For WORC-style datasets (where image is always 'image.nii.gz'),
     uses the parent directory name as the case ID.
     For MCT-LTDiag (image in case/NIFTI/pvp.nii.gz), uses the case folder name.
+    For true nnU-Net raw trees (image in imagesTr/<case>_0000.nii.gz), strips the
+    4-digit channel suffix -- otherwise save_sample() re-appends '_0000' and produces
+    a malformed '..._0000_0000.nii.gz' output filename.
     """
     path = Path(file_path)
     stem = path.stem.replace('.nii', '').replace('.mha', '')
-    
-    if stem in ['image', 'imaging', 'scan', 'img']:
+
+    if stem in ['image', 'imaging', 'scan', 'img', 'ct']:
         return path.parent.name
     if stem in ['pvp', 'art', 'nc', 'delay'] and path.parent.name == 'NIFTI':
         return f"{path.parent.parent.name}_{stem}"
+    if path.parent.name == 'imagesTr':
+        m = re.match(r'^(.+)_\d{4}$', stem)
+        if m:
+            return m.group(1)
     return stem
 
 

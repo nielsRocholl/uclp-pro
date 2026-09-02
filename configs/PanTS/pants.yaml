@@ -1,0 +1,28 @@
+# PanTS (JHU BodyMaps) Dataset Configuration
+# Large-scale multi-institutional pancreatic tumor CT (36k total; this is the local
+# 9000-case train split). Per-organ binary masks under LabelTr/<case>/segmentations/;
+# we take only pancreatic_lesion.nii.gz (already binary -- verified across ~1,000
+# tumor-positive cases, including multi-lesion cases with up to 4 separate connected
+# components, all stored as flat 1, never per-instance IDs).
+#
+# Dataset structure:
+#   temp_PanTS/
+#   ├── ImageTr/<case>/ct.nii.gz
+#   └── LabelTr/<case>/segmentations/pancreatic_lesion.nii.gz
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/PanTS/pants.yaml
+
+name: PanTS
+id: 28
+simple_mode: true
+
+adapter: pants
+input_images: /nnunet_data/raw/temp_PanTS/ImageTr
+input_labels: /nnunet_data/raw/temp_PanTS/LabelTr
+
+# pancreatic_lesion.nii.gz is already binary -- no labels_to_keep/labels_to_remove needed.
+
+output_dir: /nnunet_data/NanoUNet_raw
+simple_workers: 32
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode

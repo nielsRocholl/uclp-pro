@@ -1,0 +1,23 @@
+# Adrenal-ACC-Ki67-Seg Dataset Configuration
+# Already converted DICOM -> nnU-Net raw layout by dicom_convert (labels are already
+# strictly binary by construction -- every kept SEG segment OR-collapsed into one array).
+#
+# Dataset structure:
+#   nnUNet_raw_staging/Dataset028_Adrenal_ACC_Ki67_Seg/
+#   ├── imagesTr/<case>_0000.nii.gz
+#   └── labelsTr/<case>.nii.gz
+#
+# Run with: python -m uclp.uclp_preprocess --config configs/Adrenal/adrenal.yaml
+
+name: Adrenal_ACC_Ki67_Seg
+id: 31
+simple_mode: true
+
+adapter: nnunet_raw
+input_images: /nnunet_data/raw/nnUNet_raw_staging/Dataset028_Adrenal_ACC_Ki67_Seg/imagesTr
+input_labels: /nnunet_data/raw/nnUNet_raw_staging/Dataset028_Adrenal_ACC_Ki67_Seg/labelsTr
+
+output_dir: /nnunet_data/NanoUNet_raw
+simple_workers: 16
+
+# Note: crop_size, num_augmentations, VOI params are not used in simple_mode
